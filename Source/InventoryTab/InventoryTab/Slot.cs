@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 
 using RimWorld;
 using Verse;
@@ -18,7 +17,25 @@ namespace InventoryTab
         //This is all of the thing stack that was found
         public List<Thing> groupedThings;
         public int stackSize;
-        
+        //How many of the stacks are carried, worn or equipped by a pawn
+        public int pawnHeldCount;
+
+        //Cached when the slot is made so sorting and searching don't
+        //recalculate them every frame
+        public readonly float marketValue;
+        public readonly string searchText;
+
+        //The stacks sorted biggest first, built the first time the slot is expanded
+        private List<Thing> _sortedStacks;
+        public List<Thing> SortedStacks {
+            get {
+                if (_sortedStacks == null) {
+                    _sortedStacks = groupedThings.OrderByDescending(t => t.stackCount).ToList();
+                }
+                return _sortedStacks;
+            }
+        }
+
         public Slot(Thing thing, string tId, MainTabWindow_Inventory.Tabs tab) {
             this.thingInSlot = thing;
             this.thingId = tId;
@@ -27,40 +44,28 @@ namespace InventoryTab
             this.groupedThings = new List<Thing>();
             groupedThings.Add(thing);
             this.stackSize = thing.stackCount;
+            if (IsHeldByPawn(thing)) pawnHeldCount++;
+
+            this.marketValue = thing.MarketValue;
+            this.searchText = thing.Label + " " + thing.LabelNoCount;
         }
 
-        //Used for when List<T>.Sort is called
-        //1 means the object is greater then what it's being compared to
-        //-1 means the object is less then what it's being compared to
-        // 0 means they are equal
+        public void Add(Thing thing) {
+            groupedThings.Add(thing);
+            stackSize += thing.stackCount;
+            if (IsHeldByPawn(thing)) pawnHeldCount++;
+            _sortedStacks = null;
+        }
+
+        public static bool IsHeldByPawn(Thing thing) {
+            return thing.ParentHolder is Pawn_ApparelTracker
+                || thing.ParentHolder is Pawn_EquipmentTracker
+                || thing.ParentHolder is Pawn_InventoryTracker;
+        }
+
+        //Used for when List<T>.Sort is called, most valuable first
         public int CompareTo(Slot other) {
-            if (thingInSlot.MarketValue < other.thingInSlot.MarketValue) {
-                return 1;
-            }
-            
-            if (thingInSlot.MarketValue > other.thingInSlot.MarketValue) {
-                return -1; 
-            }
-            /*
-            //If things have the same market value sort based on name
-            if ((int)thingInSlot.MarketValue == (int)other.thingInSlot.MarketValue) {
-                //More corpse bullshit
-                if (thingInSlot.def.IsWithinCategory(ThingCategoryDefOf.Corpses) == true && other.thingInSlot.def.IsWithinCategory(ThingCategoryDefOf.Corpses) == true){
-                    
-                    Corpse a = thingInSlot as Corpse;
-                    Corpse b = other.thingInSlot as Corpse;
-                    
-                    if (a != null && b != null && a.InnerPawn.def.race.Humanlike == true && b.InnerPawn.def.race.Humanlike == true)
-                    {
-                        return string.Compare(a.InnerPawn.Label, b.InnerPawn.Label, StringComparison.CurrentCulture);
-                    }
-
-                }
-
-                return string.Compare(thingInSlot.LabelNoCount, other.thingInSlot.LabelNoCount, StringComparison.CurrentCulture);
-            }
-            */
-            return 0;
+            return other.marketValue.CompareTo(marketValue);
         }
     }
 }

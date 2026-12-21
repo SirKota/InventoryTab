@@ -26,6 +26,12 @@ namespace InventoryTab
             this.doCloseX = true;
         }
 
+        //Save the options to disk when the window closes
+        public override void PostClose() {
+            base.PostClose();
+            InventoryTabMod.Save();
+        }
+
         public override void DoWindowContents(Rect inRect) {
             TextAnchor anchor = Text.Anchor;
             GameFont font = Text.Font;

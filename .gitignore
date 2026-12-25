@@ -1,0 +1,10 @@
+# Visual Studio and Rider, these are different on every computer
+.vs/
+.idea/
+*.user
+*.suo
+
+# Files made while building. The finished DLLs go in each version's Assemblies folder,
+# those are part of the mod and do belong in git
+bin/
+obj/

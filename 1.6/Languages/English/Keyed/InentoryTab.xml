@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
 
-	<!-- Hearder Labels-->
+	<!-- Header Labels-->
 	<Options>Options</Options>
 	
 	<Search>Force Search</Search>
@@ -15,10 +15,10 @@
 	<SearchMapToolTip>Search the whole map for items.</SearchMapToolTip>
 	
 	<SearchPawns>Search pawns</SearchPawns>
-	<SearchPawnsToolTip>Search the pawns inventories. Includes colonist, prisoners, caravan animals and the dead.</SearchPawnsToolTip>
+	<SearchPawnsToolTip>Search the pawns' inventories. Includes colonists, slaves, prisoners, your animals and mechs, and the dead.</SearchPawnsToolTip>
 
 	<AutoUpdate>Auto Update</AutoUpdate>
-	<AutoUpdateToolTip>Uses 'Auto Update Timer' to update the list of items of a timer.</AutoUpdateToolTip>
+	<AutoUpdateToolTip>Uses 'Auto Update Timer' to update the list of items on a timer.</AutoUpdateToolTip>
 
 	<AutoUpdateTimeInterval>Auto Update Timer</AutoUpdateTimeInterval>
 
@@ -34,4 +34,21 @@
 	<TabBuildings>Buildings</TabBuildings>
 	<TabChunks>Chunks</TabChunks>
 	<TabCorpses>Corpses</TabCorpses>
+
+	<!--Stack drop down-->
+	<ShowStacks>Show all {0} stacks</ShowStacks>
+	<HideStacks>Hide stacks</HideStacks>
+	<StackWornBy>Worn by {0}</StackWornBy>
+	<StackEquippedBy>Equipped by {0}</StackEquippedBy>
+	<StackCarriedBy>Carried by {0}</StackCarriedBy>
+	<StackDead>dead</StackDead>
+	<StackOnGround>On the ground</StackOnGround>
+	<HeldByPawnsTip>Held by pawns: {0} of {1} stacks</HeldByPawnsTip>
+
+	<!--Sorting-->
+	<InventoryTab_SortBy>Sort: {0}</InventoryTab_SortBy>
+	<InventoryTab_SortPrice>Price each</InventoryTab_SortPrice>
+	<InventoryTab_SortName>Name</InventoryTab_SortName>
+	<InventoryTab_SortAmount>Amount</InventoryTab_SortAmount>
+	<InventoryTab_SortTotalValue>Total value</InventoryTab_SortTotalValue>
 </LanguageData>

@@ -35,4 +35,21 @@
   <TabChunks>岩塊/鉄屑</TabChunks>
   <TabCorpses>死体</TabCorpses>
 
+
+	<!--Stack drop down-->
+	<ShowStacks>全{0}スタックを表示</ShowStacks>
+	<HideStacks>スタックを隠す</HideStacks>
+	<StackWornBy>{0}が着用中</StackWornBy>
+	<StackEquippedBy>{0}が装備中</StackEquippedBy>
+	<StackCarriedBy>{0}が所持中</StackCarriedBy>
+	<StackDead>死亡</StackDead>
+	<StackOnGround>地面</StackOnGround>
+	<HeldByPawnsTip>ポーンが所持: {1}スタック中{0}</HeldByPawnsTip>
+
+	<!--Sorting-->
+	<InventoryTab_SortBy>並べ替え: {0}</InventoryTab_SortBy>
+	<InventoryTab_SortPrice>単価</InventoryTab_SortPrice>
+	<InventoryTab_SortName>名前</InventoryTab_SortName>
+	<InventoryTab_SortAmount>数量</InventoryTab_SortAmount>
+	<InventoryTab_SortTotalValue>合計価値</InventoryTab_SortTotalValue>
 </LanguageData>

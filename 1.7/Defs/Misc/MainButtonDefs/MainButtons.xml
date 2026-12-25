@@ -2,7 +2,7 @@
   	<MainButtonDef>
 	    <defName>Inventory</defName>
 	    <label>inventory</label>
-	    <description>Shows all items in the colonys stockpile.</description>
+	    <description>Shows all items in the colony's stockpiles.</description>
 	    <tabWindowClass>InventoryTab.MainTabWindow_Inventory</tabWindowClass>
 	    <order>79</order>
 	    <minimized>true</minimized>

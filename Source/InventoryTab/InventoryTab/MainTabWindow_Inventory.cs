@@ -173,8 +173,8 @@ namespace InventoryTab{
                 _visibleSlots.Add(slot);
             }
 
-            //Sort based on market value
-            _visibleSlots.Sort();
+            SortOrder order = _options.SortOrder;
+            _visibleSlots.Sort((a, b) => Slot.Compare(a, b, order));
             _filterDirty = false;
         }
 
@@ -198,6 +198,12 @@ namespace InventoryTab{
                 _filterDirty = true;
             }
 
+            //Next to the search bar is the button to pick the sort order
+            Rect sortRect = new Rect(searchOptions.xMax + 10, searchOptions.y, 170, searchOptions.height);
+            if (Widgets.ButtonText(sortRect, "InventoryTab_SortBy".Translate(SortOrderLabel(_options.SortOrder))) == true) {
+                OpenSortMenu();
+            }
+
             Rect optionsRect = new Rect(inRect.width - 25, 0, 25, 25);
             TooltipHandler.TipRegion(optionsRect, new TipSignal("Options".Translate()));
             if (Widgets.ButtonImage(optionsRect, _settingsTex) == true) {
@@ -215,6 +221,23 @@ namespace InventoryTab{
                 _dirty = true;
             }
 
+        }
+
+        private static string SortOrderLabel(SortOrder order) {
+            return ("InventoryTab_Sort" + order).Translate();
+        }
+
+        private void OpenSortMenu() {
+            List<FloatMenuOption> choices = new List<FloatMenuOption>();
+            foreach (SortOrder order in Enum.GetValues(typeof(SortOrder))) {
+                choices.Add(new FloatMenuOption(SortOrderLabel(order), delegate () {
+                    _options.SortOrder = order;
+                    _scrollPosition = Vector2.zero;
+                    //The same slots in a different order, so there's no need to scan the map
+                    _filterDirty = true;
+                }));
+            }
+            Find.WindowStack.Add(new FloatMenu(choices));
         }
 
         //Search still accepts regex, but a half typed pattern like "(" falls back

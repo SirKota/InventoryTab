@@ -13,6 +13,7 @@ namespace InventoryTab
         public bool searchShipChunks = false;
         public bool autoUpdate = true;
         public float autoUpdateTimeInterval = 5f;
+        public SortOrder sortOrder = SortOrder.Price;
 
         public override void ExposeData() {
             base.ExposeData();
@@ -21,6 +22,7 @@ namespace InventoryTab
             Scribe_Values.Look(ref searchShipChunks, "searchShipChunks", false);
             Scribe_Values.Look(ref autoUpdate, "autoUpdate", true);
             Scribe_Values.Look(ref autoUpdateTimeInterval, "autoUpdateTimeInterval", 5f);
+            Scribe_Values.Look(ref sortOrder, "sortOrder", SortOrder.Price);
         }
     }
 

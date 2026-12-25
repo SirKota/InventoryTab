@@ -44,4 +44,11 @@
 	<StackDead>dead</StackDead>
 	<StackOnGround>On the ground</StackOnGround>
 	<HeldByPawnsTip>Held by pawns: {0} of {1} stacks</HeldByPawnsTip>
+
+	<!--Sorting-->
+	<InventoryTab_SortBy>Sort: {0}</InventoryTab_SortBy>
+	<InventoryTab_SortPrice>Price each</InventoryTab_SortPrice>
+	<InventoryTab_SortName>Name</InventoryTab_SortName>
+	<InventoryTab_SortAmount>Amount</InventoryTab_SortAmount>
+	<InventoryTab_SortTotalValue>Total value</InventoryTab_SortTotalValue>
 </LanguageData>

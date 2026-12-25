@@ -21,6 +21,12 @@ namespace InventoryTab.Helpers
         private const float _minUpdateInterval = 0.5f;
         public float AutoUpdateTimeInterval { get => Mathf.Max(_minUpdateInterval, S.autoUpdateTimeInterval); }
 
+        //Picked from the button next to the search bar, so it's saved right away
+        public SortOrder SortOrder {
+            get => S.sortOrder;
+            set { S.sortOrder = value; InventoryTabMod.Save(); }
+        }
+
         private const float _optionsHeight = 32;
         private const float _indexJumper = 30;
 

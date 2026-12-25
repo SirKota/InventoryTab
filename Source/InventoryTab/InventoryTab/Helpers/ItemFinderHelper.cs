@@ -33,6 +33,16 @@ namespace InventoryTab.Helpers
                 results.Add(thing);
             }
 
+            //Bookcases and outfit stands keep their things inside, so those aren't in the
+            //list of everything on the map. They are storage, so they always count
+            List<IHaulSource> furniture = map.haulDestinationManager.AllHaulSourcesListForReading;
+            for (int i = 0; i < furniture.Count; i++) {
+                if (furniture[i] is Thing building && building.Position.Fogged(map) == true) { continue; }
+
+                ThingOwner contents = furniture[i].GetDirectlyHeldThings();
+                if (contents != null) { results.AddRange(contents); }
+            }
+
             //Handled all the searching all the pawns inventorys
             if (searchPawns == true){
                 foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned) {

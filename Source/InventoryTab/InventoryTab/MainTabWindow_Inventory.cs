@@ -404,7 +404,7 @@ namespace InventoryTab{
             return null;
         }
 
-        //Describes where a stack is, e.g. "Stockpile zone 1", "Worn by Bob"
+        //Describes where a stack is, e.g. "Stockpile zone 1", "Worn by Bob", "Bookcase"
         private string GetStackLocation(Thing thing) {
             Pawn pawn = GetHoldingPawn(thing, out string key);
 
@@ -422,7 +422,9 @@ namespace InventoryTab{
                 return "StackOnGround".Translate();
             }
 
-            return "";
+            //Kept inside furniture, like a bookcase or an outfit stand
+            Thing holder = thing.SpawnedParentOrMe;
+            return holder != null ? holder.LabelCap : "";
         }
 
         private void TabClick(Tabs tab) {
@@ -432,8 +434,8 @@ namespace InventoryTab{
             _filterDirty = true;
         }
 
-        //Selects every thing in the list (or the pawn or corpse holding it) and
-        //jumps the camera to one of them
+        //Selects every thing in the list (or the pawn, corpse or furniture holding it)
+        //and jumps the camera to one of them
         private void HandleClick(List<Thing> things) {
             //Leave out anything that's gone or was taken off the map since the last scan
             List<Thing> found = things.FindAll(t => t.Destroyed == false && t.SpawnedParentOrMe != null);

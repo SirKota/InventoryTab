@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 using RimWorld;
 using Verse;
@@ -20,10 +21,11 @@ namespace InventoryTab
         //How many of the stacks are carried, worn or equipped by a pawn
         public int pawnHeldCount;
 
-        //Cached when the slot is made so sorting and searching don't
-        //recalculate them every frame
+        //Cached when the slot is made so sorting doesn't recalculate it every time
         public readonly float marketValue;
-        public readonly string searchText;
+
+        //The names of all the stacks, built the first time something is searched for
+        private HashSet<string> _searchNames;
 
         //The stacks sorted biggest first, built the first time the slot is expanded
         private List<Thing> _sortedStacks;
@@ -47,7 +49,6 @@ namespace InventoryTab
             if (IsHeldByPawn(thing)) pawnHeldCount++;
 
             this.marketValue = thing.MarketValue;
-            this.searchText = thing.Label + " " + thing.LabelNoCount;
         }
 
         public void Add(Thing thing) {
@@ -55,6 +56,26 @@ namespace InventoryTab
             stackSize += thing.stackCount;
             if (IsHeldByPawn(thing)) pawnHeldCount++;
             _sortedStacks = null;
+            _searchNames = null;
+        }
+
+        //True if any stack in the slot matches, so searching for "masterwork" finds
+        //the one masterwork rifle in a group of normal ones
+        public bool MatchesSearch(Regex search) {
+            if (_searchNames == null) {
+                _searchNames = new HashSet<string>();
+                foreach (Thing thing in groupedThings) {
+                    //A corpse that was destroyed since the scan has no name anymore
+                    if (thing.Destroyed) { continue; }
+                    _searchNames.Add(thing.Label);
+                    _searchNames.Add(thing.LabelNoCount);
+                }
+            }
+
+            foreach (string name in _searchNames) {
+                if (search.IsMatch(name)) { return true; }
+            }
+            return false;
         }
 
         public static bool IsHeldByPawn(Thing thing) {
@@ -63,9 +84,12 @@ namespace InventoryTab
                 || thing.ParentHolder is Pawn_InventoryTracker;
         }
 
-        //Used for when List<T>.Sort is called, most valuable first
+        //Used for when List<T>.Sort is called, most valuable first. Slots with the same
+        //price go by name, otherwise they swap places every time the list updates
         public int CompareTo(Slot other) {
-            return other.marketValue.CompareTo(marketValue);
+            int result = other.marketValue.CompareTo(marketValue);
+            if (result != 0) { return result; }
+            return string.Compare(thingId, other.thingId, StringComparison.CurrentCulture);
         }
     }
 }

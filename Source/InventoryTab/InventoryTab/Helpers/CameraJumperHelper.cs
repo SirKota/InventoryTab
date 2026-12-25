@@ -9,21 +9,17 @@ namespace InventoryTab.Helpers
 {
     public static class CameraJumperHelper{
 
-        //flag if we already looped through
-        public static bool alreadyJumpedThisLoop = false;
-
         //Tell us the last thing we jumped to
         private static Thing _lastJumpedThing;
         //The index of the things we already jumped to
         private static int _jumpIndex;
         
-        //This takes a whole list of things but will only jump to one at a time
-        public static void Jump(Thing[] things) {
-            if (alreadyJumpedThisLoop == true) { return; }
-
+        //This takes a whole list of things but will only jump to one at a time.
+        //The game clears the selection when it jumps, so select things after this
+        public static void Jump(List<Thing> things) {
             //if the thing list only has one thing in it we don't need to
             // do the loop code
-            if (things.Length == 1) {
+            if (things.Count == 1) {
                 CameraJumper.TryJumpAndSelect(things[0]);
 
                 //Resets the variable used for loop jumping
@@ -44,7 +40,7 @@ namespace InventoryTab.Helpers
             _jumpIndex++;
 
             //this will keep it looping
-            if (_jumpIndex > things.Length - 1) {
+            if (_jumpIndex > things.Count - 1) {
                 _jumpIndex = 0;
             }
 

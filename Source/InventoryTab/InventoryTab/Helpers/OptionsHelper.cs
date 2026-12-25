@@ -31,6 +31,9 @@ namespace InventoryTab.Helpers
         }
 
         public void DrawOptions(Rect inRect) {
+            //Put back at the end, the game logs an error when it's left changed
+            TextAnchor anchorBefore = Text.Anchor;
+
             int index = 1;
             float optionsX = 200;
 
@@ -72,7 +75,8 @@ namespace InventoryTab.Helpers
             if (Widgets.ButtonInvisible(inRect) == true && _window != null) {
                 _window.Dirty();
             }
-            
+
+            Text.Anchor = anchorBefore;
         }
 
     }

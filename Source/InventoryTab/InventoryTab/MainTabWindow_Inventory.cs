@@ -53,9 +53,6 @@ namespace InventoryTab{
         private string _searchFor = "";
         private Regex _searchRegex;
 
-        //Corpses found on the last scan, looked up by the pawn inside them
-        private Dictionary<Pawn, Corpse> _corpsesByPawn = new Dictionary<Pawn, Corpse>();
-
         private List<Thing> _things = new List<Thing>();
         //Every slot found on the last scan, for all tabs
         private List<Slot> _allSlots = new List<Slot>();
@@ -100,18 +97,23 @@ namespace InventoryTab{
             _timer = _options.AutoUpdateTimeInterval;
         }
 
-        public override void DoWindowContents(Rect inRect) {
+        //The game calls this once per frame. It calls DoWindowContents several times
+        //per frame, counting down in there made the timer run more than twice as fast
+        public override void WindowUpdate() {
+            base.WindowUpdate();
+
             _timer -= Time.deltaTime;
-
-            //Cache the font and anchor before changing it, so
-            //later we can set it back to what it was before.
-            GameFont fontBefore = Text.Font;
-            TextAnchor anchorBefore = Text.Anchor;
-
             if (_options.AutoUpdate == true && _timer < 0) {
                 _dirty = true;
                 _timer = _options.AutoUpdateTimeInterval;
             }
+        }
+
+        public override void DoWindowContents(Rect inRect) {
+            //Cache the font and anchor before changing it, so
+            //later we can set it back to what it was before.
+            GameFont fontBefore = Text.Font;
+            TextAnchor anchorBefore = Text.Anchor;
 
             if (_dirty == true) { UpdateThings(); }
 
@@ -142,7 +144,6 @@ namespace InventoryTab{
         //so it only runs on open, on the auto update timer, or when asked.
         public void UpdateThings() {
             _things = ItemFinderHelper.GetAllMapItems(Find.CurrentMap, _options);
-            _corpsesByPawn.Clear();
             _allSlots = CombineThings(_things);
 
             _dirty = false;
@@ -153,6 +154,14 @@ namespace InventoryTab{
             _dirty = true;
         }
 
+        //Things can be used up, butchered or burned between two scans. There's nothing
+        //left to draw or select then, so skip it and scan again
+        private bool IsGone(Thing thing) {
+            if (thing.Destroyed == false) { return false; }
+            _dirty = true;
+            return true;
+        }
+
         //Filters the slots by tab and search and sorts them, once per change
         //instead of every frame
         private void RebuildVisibleSlots() {
@@ -160,7 +169,7 @@ namespace InventoryTab{
             for (int i = 0; i < _allSlots.Count; i++) {
                 Slot slot = _allSlots[i];
                 if (_currentTab != Tabs.All && slot.tab != _currentTab) { continue; }
-                if (_searchRegex != null && _searchRegex.IsMatch(slot.searchText) == false) { continue; }
+                if (_searchRegex != null && slot.MatchesSearch(_searchRegex) == false) { continue; }
                 _visibleSlots.Add(slot);
             }
 
@@ -303,6 +312,7 @@ namespace InventoryTab{
 
         private void DrawThingSlot(Slot slot, Rect slotRect) {
             Thing thing = slot.thingInSlot;
+            if (IsGone(thing) == true) { return; }
 
             //Draw the image of the thing
             Rect imageRect = new Rect(slotRect.x, slotRect.y, 32f, 32f);
@@ -320,7 +330,7 @@ namespace InventoryTab{
             //Set the label for the thing, we use custom stacksize so we have to set it here
             string thingLabel = slot.thingId + " (x" + slot.stackSize + ")";
             //If item is a humanlike corpse we want to display their name
-            if (slot.tab == Tabs.Corpses && thing is Corpse corpse && corpse.InnerPawn.def.race.Humanlike == true){
+            if (slot.tab == Tabs.Corpses && thing is Corpse corpse && corpse.InnerPawn != null && corpse.InnerPawn.def.race.Humanlike == true){
                 thingLabel = thing.Label;
             }
 
@@ -351,6 +361,8 @@ namespace InventoryTab{
 
         //Draws one stack of an item inside an expanded item group
         private void DrawStackRow(Thing thing, Rect rowRect) {
+            if (IsGone(thing) == true) { return; }
+
             Widgets.DrawBoxSolid(rowRect, new Color(1f, 1f, 1f, 0.03f));
             Widgets.DrawHighlightIfMouseover(rowRect);
 
@@ -420,31 +432,25 @@ namespace InventoryTab{
             _filterDirty = true;
         }
 
-        //Selects every thing in the list (or the pawn/corpse holding it) and
+        //Selects every thing in the list (or the pawn or corpse holding it) and
         //jumps the camera to one of them
         private void HandleClick(List<Thing> things) {
+            //Leave out anything that's gone or was taken off the map since the last scan
+            List<Thing> found = things.FindAll(t => t.Destroyed == false && t.SpawnedParentOrMe != null);
+            if (found.Count < things.Count) { _dirty = true; }
 
             Find.Selector.ClearSelection();
+            if (found.Count == 0) { return; }
 
-            for (int i = 0; i < things.Count; i++){
-                Pawn pawn = GetHoldingPawn(things[i], out _);
+            //Jump to one of them, cycling through them on repeated clicks. This has to
+            //come first, because the game clears the selection when it jumps
+            CameraJumperHelper.Jump(found);
 
-                if (pawn == null) {
-                    //Not attached to a pawn, so it's just a thing
-                    Find.Selector.Select(things[i]);
-                }
-                else if (pawn.Dead == false) {
-                    Find.Selector.Select(pawn);
-                }
-                else if (_corpsesByPawn.TryGetValue(pawn, out Corpse corpse)) {
-                    //We can't select a dead pawn, so select its corpse instead
-                    Find.Selector.Select(corpse);
-                }
+            //Then select all of them. SpawnedParentOrMe is the thing itself when it's
+            //lying around, or whatever is holding it
+            for (int i = 0; i < found.Count; i++) {
+                Find.Selector.Select(found[i].SpawnedParentOrMe);
             }
-
-            //Try to jump to the thing, cycling through them on repeated clicks
-            CameraJumperHelper.alreadyJumpedThisLoop = false;
-            CameraJumperHelper.Jump(things.ToArray());
         }
 
         //Combines all the things into easier to manage slots
@@ -454,15 +460,7 @@ namespace InventoryTab{
 
             for (int i = 0; i < things.Count; i++) {
                 Thing thing = things[i];
-                string tId = thing.LabelCapNoCount.Split('(')[0].CapitalizeFirst();
-
-                //If a thing is a corpse then we need to remember it so later
-                //we can find it from the pawn inside
-                if (thing is Corpse cor && cor.InnerPawn != null && cor.InnerPawn.def.race.Humanlike == true) {
-                    //Mods like "Thanks for all the Fish" have things that are
-                    //catergorized as corpses but arent actually corpses, the type check handles that
-                    _corpsesByPawn[cor.InnerPawn] = cor;
-                }
+                string tId = thing.LabelCapNoCount.Split('(')[0].Trim().CapitalizeFirst();
 
                 //If a slot already exists for the thing then add it to it
                 if (slotMap.TryGetValue(tId, out Slot existing)) {

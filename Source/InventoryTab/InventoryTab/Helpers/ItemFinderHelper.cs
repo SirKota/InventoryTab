@@ -54,6 +54,10 @@ namespace InventoryTab.Helpers
                 }
             }
 
+            //Another mod can leave a destroyed thing in an inventory. Leave those out, the
+            //window scans again whenever it finds one so it would never stop scanning
+            results.RemoveAll(thing => thing.Destroyed);
+
             return results;
         }
 
